@@ -116,8 +116,7 @@ a{overflow-wrap:anywhere;word-break:break-word}
 <section class="card" aria-label="Lecture filter"><label><span data-i18n="exam">Lecture</span>
 <select id="examFilter" onchange="filterExam(this.value)" style="width:100%;min-height:48px;padding:12px 36px 12px 12px;border-radius:10px;background:#020617;color:#fff;border:1px solid #475569"><option value="introduction" selected>Introduction · 13 MCQ</option><option value="lecture-2">Lecture 2 · 49 MCQ</option><option value="lecture-3">Lecture 3 · 108 MCQ</option><option value="lecture-4">Lecture 4 · 124 MCQ</option><option value="lecture-5-1">Lecture 5.1 · 74 MCQ</option><option value="lecture-5-2">Lecture 5.2 · 38 MCQ</option><option value="lecture-6">Lecture 6 · 102 MCQ</option><option value="outside-doctor-lectures">Outside doctor lectures / خارج محاضرات الدكتور · 180 MCQ</option></select></label>
 <p id="examMeta">Introduction · 13 MCQ · All 688 questions by doctor lecture · Study/Exam modes · Friend challenge</p>
-<p><button id="installBtn" class="alt hidden" data-i18n="install">Install app</button></p>
-<p id="installHint" style="color:#cbd5e1" data-i18n="installHint">Install: Chrome ⋮ → Install app · iPhone Safari Share → Add to Home Screen</p></section>
+<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button id="installBtn" class="alt" data-i18n="install">📲 Install app</button> <button id="offlineBtn" class="alt" type="button">⬇ Download for offline</button> <span id="netPill" role="status" style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#14532d;color:#bbf7d0">● Online</span></p> <p id="installHint" style="color:#cbd5e1">Install on this device: Android Chrome ⋮ → Install app · iPhone Safari Share → Add to Home Screen · Desktop Chrome: install icon in the address bar.</p> <p id="offlineHint" style="color:#cbd5e1"></p><div id="installModal" role="dialog" aria-modal="true" aria-label="Install app" style="position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)"><h3 style="margin:0 0 10px">📲 Install app on this device</h3><p style="margin:6px 0"><b>Android (Chrome):</b> tap ⋮ menu → <b>Install app</b> (or Add to Home screen).</p><p style="margin:6px 0"><b>iPhone (Safari):</b> tap Share → <b>Add to Home Screen</b>.</p><p style="margin:6px 0"><b>Desktop (Chrome/Edge):</b> click the install icon in the address bar.</p><p style="margin:10px 0 0;color:#94a3b8">After installing, the quiz opens like a normal app and works fully offline.</p><p style="text-align:right;margin:14px 0 0"><button id="installModalClose" class="alt" type="button">Close</button></p></div></div></section>
 <section id="start" class="card"><h2 data-i18n="start">Start</h2>
 <h3 data-i18n="createTitle">Create a challenge</h3>
 <label><span data-i18n="yourName">Your name</span><input id="createName" autocomplete="name" maxlength="40" placeholder="Ali"></label>
@@ -595,11 +594,7 @@ if(location.hash.startsWith('#challenge=')){try{let d=JSON.parse(decodeURICompon
 setLanguage();
 renderBoard();
 // Exam registry — add future exams here; filter UI reads this structure.
-let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('installBtn').classList.remove('hidden')});
-document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById('installBtn').classList.add('hidden')});
-window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').classList.add('hidden');document.getElementById('installHint').textContent=t('installed')});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
+let deferredInstall=null;const __standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;const __ib=document.getElementById('installBtn'),__modal=document.getElementById('installModal');function __syncInstall(){if(__ib)__ib.classList.toggle('hidden',__standalone())}__syncInstall();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;__syncInstall()});if(__ib)__ib.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;__syncInstall()}else if(__modal){__modal.style.display='flex'}});const __mc=document.getElementById('installModalClose');if(__mc)__mc.addEventListener('click',()=>__modal.style.display='none');if(__modal)__modal.addEventListener('click',e=>{if(e.target===__modal)__modal.style.display='none'});window.addEventListener('appinstalled',()=>{__syncInstall();const h=document.getElementById('installHint');if(h)h.textContent='Installed ✓ — open it from your home screen.'});const __pill=document.getElementById('netPill');function __net(){if(!__pill)return;const on=navigator.onLine;__pill.textContent=on?'● Online':'● Offline — quiz works fully';__pill.style.background=on?'#14532d':'#7c2d12';__pill.style.color=on?'#bbf7d0':'#fed7aa'}window.addEventListener('online',__net);window.addEventListener('offline',__net);__net();const __offKey='cementOfflineReady:'+location.pathname,__oh=document.getElementById('offlineHint'),__ob=document.getElementById('offlineBtn');function __offReady(){if(__oh)__oh.textContent='✓ Offline ready — all questions saved on this device.';if(__ob)__ob.textContent='✓ Offline ready'}try{if(localStorage.getItem(__offKey)==='1')__offReady()}catch(_){}if(__ob)__ob.addEventListener('click',async()=>{__ob.disabled=true;__ob.textContent='⬇ Saving…';try{if(!('caches' in window))throw new Error('no-cache');const c=await caches.open('cement-quiz-lectures-v5');await c.addAll(['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);try{localStorage.setItem(__offKey,'1')}catch(_){}__offReady()}catch(_){__ob.textContent='⬇ Download for offline';if(__oh)__oh.textContent='Could not save yet — check your connection and tap again.'}__ob.disabled=false});const __progKey='cementProgress:'+location.pathname;setInterval(()=>{try{if(typeof ans!=='undefined'&&Array.isArray(ans)&&ans.some(a=>a!==null))localStorage.setItem(__progKey,JSON.stringify({exam:typeof currentExamId!=='undefined'?currentExamId:null,ans:ans,idx:typeof idx!=='undefined'?idx:0,finished:!!(typeof finished!=='undefined'&&finished),ts:Date.now()}))}catch(_){}},2000);window.addEventListener('load',()=>setTimeout(()=>{try{const raw=localStorage.getItem(__progKey);if(!raw)return;const p=JSON.parse(raw);if(!p||Date.now()-p.ts>7*864e5||p.finished)return;if(typeof questions==='undefined'||!Array.isArray(p.ans)||p.ans.length!==questions.length)return;if(p.exam&&typeof currentExamId!=='undefined'&&p.exam!==currentExamId)return;if(typeof ans!=='undefined'&&ans.some(a=>a!==null))return;ans=p.ans.slice();if(typeof idx!=='undefined')idx=Math.min(p.idx||0,questions.length-1);if(typeof render==='function')render()}catch(_){}},900));if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
 
 
 
@@ -615,4 +610,124 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.ad
 const EXAMS=[{id:'introduction',title:"Introduction",data:LECTURE_0_QUESTIONS,essay:false,available:true,meta:"Introduction · 13 MCQ"},{id:'lecture-2',title:"Lecture 2",data:LECTURE_1_QUESTIONS,essay:false,available:true,meta:"Lecture 2 · 49 MCQ (48 graded + 1 flagged notes)"},{id:'lecture-3',title:"Lecture 3",data:LECTURE_2_QUESTIONS,essay:true,available:true,meta:"Lecture 3 · 108 MCQ (100 graded + 8 flagged notes) + Essay (dry vs wet)"},{id:'lecture-4',title:"Lecture 4",data:LECTURE_3_QUESTIONS,essay:false,available:true,meta:"Lecture 4 · 124 MCQ (121 graded + 3 flagged notes)"},{id:'lecture-5-1',title:"Lecture 5.1",data:LECTURE_4_QUESTIONS,essay:false,available:true,meta:"Lecture 5.1 · 74 MCQ (71 graded + 3 flagged notes)"},{id:'lecture-5-2',title:"Lecture 5.2",data:LECTURE_5_QUESTIONS,essay:false,available:true,meta:"Lecture 5.2 · 38 MCQ"},{id:'lecture-6',title:"Lecture 6",data:LECTURE_6_QUESTIONS,essay:false,available:true,meta:"Lecture 6 · 102 MCQ (91 graded + 11 flagged notes)"},{id:'outside-doctor-lectures',title:"Outside doctor lectures / خارج محاضرات الدكتور",data:LECTURE_7_QUESTIONS,essay:false,available:true,meta:"Outside doctor lectures / خارج محاضرات الدكتور · 180 MCQ (105 graded + 75 flagged notes)"}];
 function filterExam(id){const e=EXAMS.find(x=>x.id===id);if(!e||!e.available)return;currentExamId=e.id;questions=e.data;gradable=questions.filter(q=>q.correct!==-1).length;ans=Array(questions.length).fill(null);idx=0;finished=false;sec=0;const m=document.getElementById('examMeta');if(m)m.textContent=e.meta;const es=document.getElementById('essay');if(es)es.classList.toggle('hidden',!e.essay);try{localStorage.setItem('cementExam',id)}catch(_){} if(typeof render==='function')render();}
 filterExam('introduction');
+
+/* ===== Solved PDF export (offline, native Save as PDF) ===== */
+(function(){
+ const VIEW_IDS=['repeated-final-midterm','nonrepeated-final-midterm'];
+ const style=document.createElement('style');
+ style.textContent=`
+ #printRoot{display:none}
+ @media print{
+  @page{size:A4;margin:13mm 12mm 15mm;@bottom-center{content:"Cement Chemistry Quiz — solved · page " counter(page) " / " counter(pages);font-size:9pt;color:#64748b}}
+  body{background:#fff!important;color:#0f172a!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;font-size:10.5pt;line-height:1.45}
+  #printRoot .p-head{border-bottom:3px solid #b8860b;padding-bottom:8px;margin-bottom:14px}
+  #printRoot .p-head h1{font-size:19pt;margin:0 0 4px}
+  #printRoot .p-head p{margin:2px 0;color:#475569;font-size:10pt}
+  #printRoot .p-group{page-break-before:always}
+  #printRoot .p-group:first-of-type{page-break-before:auto}
+  #printRoot .p-group>h2{font-size:15pt;border-bottom:2px solid #d4af37;padding-bottom:4px;margin:0 0 10px}
+  #printRoot .p-q{page-break-inside:avoid;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;margin:0 0 10px;background:#fff}
+  #printRoot .p-q h3{font-size:11pt;margin:0 0 6px}
+  #printRoot .p-src{font-size:9pt;color:#6d28d9;font-weight:700;margin:0 0 4px}
+  #printRoot .p-opts{margin:4px 0 6px;padding-inline-start:20px}
+  #printRoot .p-opts li{margin:2px 0}
+  #printRoot .p-opts li.ok{color:#166534;font-weight:800}
+  #printRoot .p-ans{background:#dcfce7;border:1px solid #22c55e;color:#14532d;font-weight:800;border-radius:6px;padding:5px 8px;margin:6px 0}
+  #printRoot .p-note{background:#fef9c3;border:1px solid #eab308;color:#713f12;font-weight:700;border-radius:6px;padding:5px 8px;margin:6px 0}
+  #printRoot .card{border:0!important;box-shadow:none!important;background:#fff!important;color:#0f172a!important;padding:0!important;margin:0!important}
+  #printRoot .slide-ref{background:#f8fafc!important;color:#334155!important;border:1px solid #e2e8f0;padding:5px 8px;border-radius:6px;font-size:9.5pt}
+  #printRoot a{display:none!important}
+  #printRoot .source-history{background:#fffbeb!important;color:#713f12!important;border:1px solid #f59e0b!important;border-radius:8px;padding:7px 10px;margin:7px 0;font-size:9.5pt}
+  #printRoot .source-history h3{color:#92400e!important;font-size:10.5pt;margin:0 0 4px}
+  #printRoot .memorize-box{background:#f0fdf4!important;color:#14532d!important;border:2px solid #22c55e!important;box-shadow:none!important;border-radius:8px;padding:8px 11px;margin:8px 0;font-size:9.5pt}
+  #printRoot .memorize-box h3{color:#166534!important;font-size:11pt;margin:0 0 4px}
+  #printRoot .memorize-box h4{color:#166534!important;font-size:10pt;margin:7px 0 3px}
+  #printRoot .memorize-main{color:#14532d!important;font-size:10pt}
+  #printRoot ul{margin:3px 0;padding-inline-start:20px}
+  #printRoot p{margin:4px 0}
+  #printRoot .ar{direction:rtl;text-align:right}
+  #printRoot table{border-collapse:collapse;width:100%;font-size:9.5pt}
+  #printRoot th,#printRoot td{border:1px solid #94a3b8;padding:5px 7px;vertical-align:top}
+  #printRoot .essay-card{page-break-inside:auto}
+ }`;
+ document.head.appendChild(style);
+
+ const wrap=document.createElement('div');
+ wrap.id='pdfExport';
+ wrap.innerHTML='<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">'
+  +'<label style="font-weight:700">⬇ Export solved PDF: <select id="pdfScope" aria-label="PDF export scope"></select></label>'
+  +'<button id="pdfBtn" class="alt" type="button">⬇ Export solved PDF</button></p>'
+  +'<p id="pdfHint" style="color:#cbd5e1">Solved questions with correct answers + Arabic/English explanations. '
+  +'After tapping Export, choose <b>Save as PDF</b> in the print screen (Android: ⋮/Share → Print → Save as PDF). Works offline. '
+  +'“All groups” is a large file and may take a moment on a phone.</p>';
+ const anchor=document.getElementById('offlineHint')||document.getElementById('installHint');
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);
+ const sel=wrap.querySelector('#pdfScope'),btn=wrap.querySelector('#pdfBtn'),hint=wrap.querySelector('#pdfHint');
+ const allGroups=EXAMS.filter(e=>e.available&&!VIEW_IDS.includes(e.id));
+ const allCount=allGroups.reduce((n,e)=>n+e.data.length,0);
+ sel.innerHTML='<option value="__all">All groups — one PDF ('+allCount+' questions)</option>'
+  +'<option value="__current">Current group only</option>'
+  +EXAMS.filter(e=>e.available).map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title)+' only ('+e.data.length+')</option>').join('');
+
+ function questionHtml(q,i){
+  const opts=q.options.map((o,j)=>'<li'+(j===q.correct?' class="ok"':'')+'>'+bdi(o)+(j===q.correct?' ✓ Correct':'')+'</li>').join('');
+  let banner;
+  if(q.correct===-1)banner='<div class="p-note">⚠️ Paper note — no valid correct option in this paper (not graded). See explanation.</div>';
+  else banner='<div class="p-ans">✓ Correct answer: '+bdi(q.options[q.correct])+'</div>'
+    +(q.note?'<div class="p-note">⚠️ Flagged / paper note — answer kept exactly as in the source. See explanation.</div>':'');
+  const src=q.source_label?'<p class="p-src">📌 Source: '+esc(q.source_label)+'</p>':'';
+  return '<article class="p-q">'+src+'<h3>'+(i+1)+'. '+bdi(q.q)+'</h3><ol class="p-opts">'+opts+'</ol>'+banner+explanationHtml(q,q.correct)+'</article>';
+ }
+ const tick=()=>new Promise(r=>setTimeout(r,0));
+ let printing=false;
+ async function build(groups,title){
+  const total=groups.reduce((n,e)=>n+e.data.length,0);
+  const root=document.createElement('div');root.id='printRoot';
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  root.innerHTML='<header class="p-head"><h1>👑 Cement Chemistry Quiz — Solved</h1><p><b>'+esc(title)+'</b> · '+total+' questions · '+date+'</p>'
+   +'<p>English questions/options · Arabic + English explanations · ✓ = correct answer · ⚠️ = paper note / flagged (answer as in source)</p></header>';
+  document.body.appendChild(root);
+  let done=0;
+  for(const g of groups){
+   const sec=document.createElement('section');sec.className='p-group';
+   sec.innerHTML='<h2>'+esc(g.title)+' · '+g.data.length+' questions</h2>';
+   root.appendChild(sec);
+   for(let i=0;i<g.data.length;i+=25){
+    sec.insertAdjacentHTML('beforeend',g.data.slice(i,i+25).map((q,j)=>questionHtml(q,i+j)).join(''));
+    done+=Math.min(25,g.data.length-i);
+    btn.textContent='⬇ Preparing PDF… '+done+'/'+total;
+    await tick();
+   }
+   if(g.essay){
+    const es=document.getElementById('essay');
+    if(es){const c=document.createElement('section');c.className='p-q essay-card';c.innerHTML=es.innerHTML;sec.appendChild(c)}
+   }
+  }
+  return root;
+ }
+ btn.addEventListener('click',async()=>{
+  if(printing)return;printing=true;btn.disabled=true;
+  const v=sel.value;let groups,title,file;
+  if(v==='__all'){groups=allGroups;title='All groups — solved';file='Cement-Quiz-ALL-Solved'}
+  else if(v==='__current'){const g=EXAMS.find(e=>e.id===currentExamId)||allGroups[0];groups=[g];title=g.title+' — solved';file='Cement-Quiz-'+g.title.replace(/[^A-Za-z0-9]+/g,'-')+'-Solved'}
+  else{const g=EXAMS.find(e=>e.id===v);groups=[g];title=g.title+' — solved';file='Cement-Quiz-'+g.title.replace(/[^A-Za-z0-9]+/g,'-')+'-Solved'}
+  btn.textContent='⬇ Preparing PDF…';
+  const oldTitle=document.title;
+  try{
+   const root=await build(groups,title);
+   document.title=file;
+   const cleanup=()=>{root.remove();document.title=oldTitle;btn.disabled=false;btn.textContent='⬇ Export solved PDF';printing=false;window.removeEventListener('afterprint',cleanup)};
+   window.addEventListener('afterprint',cleanup);
+   setTimeout(()=>{if(printing&&!document.hidden){/* keep until afterprint; safety cleanup after 3 min */}},0);
+   setTimeout(cleanup,180000);
+   window.print();
+  }catch(err){
+   document.title=oldTitle;btn.disabled=false;btn.textContent='⬇ Export solved PDF';printing=false;
+   hint.textContent='PDF export failed on this device — try “Current group only” for a smaller file.';
+  }
+ });
+ window.__cementPdf={questionHtml,allCount,groups:EXAMS.filter(e=>e.available).map(e=>({id:e.id,title:e.title,count:e.data.length,essay:!!e.essay}))};
+})();
 </script></body></html>

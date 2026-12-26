@@ -1,7 +1,7 @@
 {
   "name": "Cement Chemistry — by Doctor Lecture",
   "short_name": "Cement Quiz",
-  "description": "All 668 Cement Chemistry questions ordered by doctor lectures, with Arabic/English explanations.",
+  "description": "All 688 Cement Chemistry questions ordered by doctor lectures, with Arabic/English explanations.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -38,5 +38,11 @@
   ],
   "categories": [
     "education"
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
   ]
 }
