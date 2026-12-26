@@ -108,6 +108,23 @@ a{overflow-wrap:anywhere;word-break:break-word}
 .reset-row{display:flex;justify-content:flex-end}
 .reset-btn{min-height:44px;padding:8px 16px;background:transparent!important;border:1px solid #64748b!important;color:#cbd5e1!important;font-size:.92rem}
 .controls .grid{margin-top:2px}
+
+/* Friend notifications + entry (v30/v6) */
+.entry-error{background:#450a0a;color:#fecaca;border:1px solid #ef4444;border-radius:10px;padding:10px 12px;font-weight:700}
+.entry-paths h3{margin:14px 0 6px}
+.recent-room{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.room-code-big{font-size:1.7rem;letter-spacing:.12em;color:#6ee7b7}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.share-actions button{min-height:44px}
+.conn-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#334155;color:#e2e8f0}
+.conn-pill.live{background:#14532d;color:#bbf7d0}
+.conn-pill.warn{background:#713f12;color:#fde68a}
+.conn-pill.off{background:#7c2d12;color:#fed7aa}
+.notif-panel{border:1px solid #475569;border-radius:12px;padding:10px 12px;margin:10px 0;background:#020617}
+.notif-panel li{margin:6px 0}
+.notif-time{color:#94a3b8;font-size:.85em}
+.join-toast{cursor:pointer}
+input[aria-invalid="true"]{outline:2px solid #ef4444}
 </style></head>
 <body><div class="wrap">
 <header class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;min-width:0;max-width:100%"><h1>Cement Chemistry (Chm3101) — Questions by Doctor Lecture</h1></div><p data-i18n="subtitle">Interactive quiz + friend challenge + Arabic/English explanations and slide references</p>
@@ -117,16 +134,22 @@ a{overflow-wrap:anywhere;word-break:break-word}
 <select id="examFilter" onchange="filterExam(this.value)" style="width:100%;min-height:48px;padding:12px 36px 12px 12px;border-radius:10px;background:#020617;color:#fff;border:1px solid #475569"><option value="introduction" selected>Introduction · 13 MCQ</option><option value="lecture-2">Lecture 2 · 49 MCQ</option><option value="lecture-3">Lecture 3 · 108 MCQ</option><option value="lecture-4">Lecture 4 · 124 MCQ</option><option value="lecture-5-1">Lecture 5.1 · 74 MCQ</option><option value="lecture-5-2">Lecture 5.2 · 38 MCQ</option><option value="lecture-6">Lecture 6 · 102 MCQ</option><option value="outside-doctor-lectures">Outside doctor lectures / خارج محاضرات الدكتور · 180 MCQ</option></select></label>
 <p id="examMeta">Introduction · 13 MCQ · All 688 questions by doctor lecture · Study/Exam modes · Friend challenge</p>
 <p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button id="installBtn" class="alt" data-i18n="install">📲 Install app</button> <button id="offlineBtn" class="alt" type="button">⬇ Download for offline</button> <span id="netPill" role="status" style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#14532d;color:#bbf7d0">● Online</span></p> <p id="installHint" style="color:#cbd5e1">Install on this device: Android Chrome ⋮ → Install app · iPhone Safari Share → Add to Home Screen · Desktop Chrome: install icon in the address bar.</p> <p id="offlineHint" style="color:#cbd5e1"></p><div id="installModal" role="dialog" aria-modal="true" aria-label="Install app" style="position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.72);display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)"><h3 style="margin:0 0 10px">📲 Install app on this device</h3><p style="margin:6px 0"><b>Android (Chrome):</b> tap ⋮ menu → <b>Install app</b> (or Add to Home screen).</p><p style="margin:6px 0"><b>iPhone (Safari):</b> tap Share → <b>Add to Home Screen</b>.</p><p style="margin:6px 0"><b>Desktop (Chrome/Edge):</b> click the install icon in the address bar.</p><p style="margin:10px 0 0;color:#94a3b8">After installing, the quiz opens like a normal app and works fully offline.</p><p style="text-align:right;margin:14px 0 0"><button id="installModalClose" class="alt" type="button">Close</button></p></div></div></section>
-<section id="start" class="card"><h2 data-i18n="start">Start</h2>
-<h3 data-i18n="createTitle">Create a challenge</h3>
+<section id="start" class="card entry-paths"><h2 data-i18n="start">Start</h2>
+<p id="entryError" class="entry-error hidden" role="alert"></p>
+<div id="rejoinBox"></div>
+<h3>👤 Start solo</h3>
 <label><span data-i18n="yourName">Your name</span><input id="createName" autocomplete="name" maxlength="40" placeholder="Ali"></label>
-<p><button type="button" onclick="createChallenge()" data-i18n="createButton">Create challenge & generate code</button></p>
-<hr><h3 data-i18n="joinTitle">Join a friend challenge</h3>
+<p><button type="button" onclick="startSolo()">Start solo</button> <span style="color:#cbd5e1">Just you — works fully offline. You can invite friends later from the room code.</span></p>
+<hr><h3>👥 Create a challenge room</h3>
+<p style="color:#cbd5e1">Get a room code and invite link. Friends join with the code — no account or password.</p>
+<p><button type="button" class="alt" onclick="createChallenge()">Create room &amp; generate code</button></p>
+<hr><h3>🔗 Join a friend's room</h3>
 <label><span data-i18n="yourName">Your name</span><input id="joinName" autocomplete="name" maxlength="40" placeholder="Ali"></label>
 <label><span data-i18n="challengeCode">Challenge code</span><input id="joinCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CEM-ABC234"></label>
-<p style="color:#cbd5e1" data-i18n="codeHint">Codes use unambiguous characters only (no 0, 1, I, L, or O).</p>
-<p><button type="button" class="alt" onclick="joinChallenge()" data-i18n="joinButton">Join challenge</button></p>
-<p style="color:#cbd5e1">Live sync is automatic: your friend only needs the code — no account, and no need to send results back.</p><p id="share"></p></section>
+<p style="color:#cbd5e1">Paste the code any way — with or without “CEM-”, spaces or dashes. Codes use unambiguous characters only (no 0, 1, I, L, or O).</p>
+<p><button type="button" class="alt" onclick="joinChallenge()">Join room</button></p>
+<div id="recentRooms"></div>
+<p style="color:#cbd5e1">Live sync is automatic: your friend only needs the code — no account, and no need to send results back. Only name, score, progress, time and gap topics are shared — never your answers.</p><p id="share"></p></section>
 
 <main id="quiz" class="hidden">
 
@@ -174,7 +197,17 @@ a{overflow-wrap:anywhere;word-break:break-word}
 
 
 <section id="results" class="card hidden"></section>
-<section class="card"><h2 data-i18n="leaderboard">Leaderboard</h2><p id="syncStatus" role="status" style="color:#cbd5e1">Live sync starts when you create or join a challenge. Anyone with the code can see names, scores and progress here — answers are never sent.</p><p><button id="joinAlertToggle" type="button" class="alt" aria-pressed="true" onclick="toggleJoinAlerts()">🔔 Join alerts: On</button> <span class="join-alert-note">Toast + sound/vibration when a friend enters the room.</span></p><div id="board"></div><p id="share2"></p></section>
+<section class="card" id="leaderboardCard"><h2 data-i18n="leaderboard">Leaderboard</h2>
+<p><span id="connPill" class="conn-pill" role="status">○ Not in a room yet</span>
+<button id="notifBell" type="button" class="alt" onclick="toggleNotifPanel()" aria-expanded="false">🔔 Notifications</button></p>
+<p id="syncStatus" role="status" style="color:#cbd5e1">Live sync starts when you create or join a challenge. Anyone with the code can see names, scores and progress here — answers are never sent.</p>
+<div id="notifPanel" class="notif-panel hidden"><p style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🔔 Friend notifications</b><button type="button" class="alt" onclick="clearNotifCenter()">Clear all</button></p><ul id="notifList"></ul></div>
+<p style="display:flex;flex-wrap:wrap;gap:8px">
+<button id="joinAlertToggle" type="button" class="alt" aria-pressed="true" onclick="toggleJoinAlerts()">🔔 Friend alerts: On</button>
+<button id="soundToggle" type="button" class="alt" aria-pressed="true" onclick="toggleNotifSound()">🔊 Sound: On</button>
+<button id="vibrateToggle" type="button" class="alt" aria-pressed="true" onclick="toggleNotifVibrate()">📳 Vibration: On</button>
+<button id="browserNotifyToggle" type="button" class="alt" aria-pressed="false" onclick="toggleBrowserNotify()">🔔 Notify me when tab is hidden: Off</button></p>
+<div id="board"></div><p id="share2"></p></section>
 </main></div>
 <div id="joinToasts" class="join-toasts" aria-live="polite" aria-atomic="false"></div>
 <script>
@@ -594,7 +627,7 @@ if(location.hash.startsWith('#challenge=')){try{let d=JSON.parse(decodeURICompon
 setLanguage();
 renderBoard();
 // Exam registry — add future exams here; filter UI reads this structure.
-let deferredInstall=null;const __standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;const __ib=document.getElementById('installBtn'),__modal=document.getElementById('installModal');function __syncInstall(){if(__ib)__ib.classList.toggle('hidden',__standalone())}__syncInstall();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;__syncInstall()});if(__ib)__ib.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;__syncInstall()}else if(__modal){__modal.style.display='flex'}});const __mc=document.getElementById('installModalClose');if(__mc)__mc.addEventListener('click',()=>__modal.style.display='none');if(__modal)__modal.addEventListener('click',e=>{if(e.target===__modal)__modal.style.display='none'});window.addEventListener('appinstalled',()=>{__syncInstall();const h=document.getElementById('installHint');if(h)h.textContent='Installed ✓ — open it from your home screen.'});const __pill=document.getElementById('netPill');function __net(){if(!__pill)return;const on=navigator.onLine;__pill.textContent=on?'● Online':'● Offline — quiz works fully';__pill.style.background=on?'#14532d':'#7c2d12';__pill.style.color=on?'#bbf7d0':'#fed7aa'}window.addEventListener('online',__net);window.addEventListener('offline',__net);__net();const __offKey='cementOfflineReady:'+location.pathname,__oh=document.getElementById('offlineHint'),__ob=document.getElementById('offlineBtn');function __offReady(){if(__oh)__oh.textContent='✓ Offline ready — all questions saved on this device.';if(__ob)__ob.textContent='✓ Offline ready'}try{if(localStorage.getItem(__offKey)==='1')__offReady()}catch(_){}if(__ob)__ob.addEventListener('click',async()=>{__ob.disabled=true;__ob.textContent='⬇ Saving…';try{if(!('caches' in window))throw new Error('no-cache');const c=await caches.open('cement-quiz-lectures-v5');await c.addAll(['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);try{localStorage.setItem(__offKey,'1')}catch(_){}__offReady()}catch(_){__ob.textContent='⬇ Download for offline';if(__oh)__oh.textContent='Could not save yet — check your connection and tap again.'}__ob.disabled=false});const __progKey='cementProgress:'+location.pathname;setInterval(()=>{try{if(typeof ans!=='undefined'&&Array.isArray(ans)&&ans.some(a=>a!==null))localStorage.setItem(__progKey,JSON.stringify({exam:typeof currentExamId!=='undefined'?currentExamId:null,ans:ans,idx:typeof idx!=='undefined'?idx:0,finished:!!(typeof finished!=='undefined'&&finished),ts:Date.now()}))}catch(_){}},2000);window.addEventListener('load',()=>setTimeout(()=>{try{const raw=localStorage.getItem(__progKey);if(!raw)return;const p=JSON.parse(raw);if(!p||Date.now()-p.ts>7*864e5||p.finished)return;if(typeof questions==='undefined'||!Array.isArray(p.ans)||p.ans.length!==questions.length)return;if(p.exam&&typeof currentExamId!=='undefined'&&p.exam!==currentExamId)return;if(typeof ans!=='undefined'&&ans.some(a=>a!==null))return;ans=p.ans.slice();if(typeof idx!=='undefined')idx=Math.min(p.idx||0,questions.length-1);if(typeof render==='function')render()}catch(_){}},900));if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
+let deferredInstall=null;const __standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;const __ib=document.getElementById('installBtn'),__modal=document.getElementById('installModal');function __syncInstall(){if(__ib)__ib.classList.toggle('hidden',__standalone())}__syncInstall();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;__syncInstall()});if(__ib)__ib.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(_){}deferredInstall=null;__syncInstall()}else if(__modal){__modal.style.display='flex'}});const __mc=document.getElementById('installModalClose');if(__mc)__mc.addEventListener('click',()=>__modal.style.display='none');if(__modal)__modal.addEventListener('click',e=>{if(e.target===__modal)__modal.style.display='none'});window.addEventListener('appinstalled',()=>{__syncInstall();const h=document.getElementById('installHint');if(h)h.textContent='Installed ✓ — open it from your home screen.'});const __pill=document.getElementById('netPill');function __net(){if(!__pill)return;const on=navigator.onLine;__pill.textContent=on?'● Online':'● Offline — quiz works fully';__pill.style.background=on?'#14532d':'#7c2d12';__pill.style.color=on?'#bbf7d0':'#fed7aa'}window.addEventListener('online',__net);window.addEventListener('offline',__net);__net();const __offKey='cementOfflineReady:'+location.pathname,__oh=document.getElementById('offlineHint'),__ob=document.getElementById('offlineBtn');function __offReady(){if(__oh)__oh.textContent='✓ Offline ready — all questions saved on this device.';if(__ob)__ob.textContent='✓ Offline ready'}try{if(localStorage.getItem(__offKey)==='1')__offReady()}catch(_){}if(__ob)__ob.addEventListener('click',async()=>{__ob.disabled=true;__ob.textContent='⬇ Saving…';try{if(!('caches' in window))throw new Error('no-cache');const c=await caches.open('cement-quiz-lectures-v6');await c.addAll(['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png']);try{localStorage.setItem(__offKey,'1')}catch(_){}__offReady()}catch(_){__ob.textContent='⬇ Download for offline';if(__oh)__oh.textContent='Could not save yet — check your connection and tap again.'}__ob.disabled=false});const __progKey='cementProgress:'+location.pathname;setInterval(()=>{try{if(typeof ans!=='undefined'&&Array.isArray(ans)&&ans.some(a=>a!==null))localStorage.setItem(__progKey,JSON.stringify({exam:typeof currentExamId!=='undefined'?currentExamId:null,ans:ans,idx:typeof idx!=='undefined'?idx:0,finished:!!(typeof finished!=='undefined'&&finished),ts:Date.now()}))}catch(_){}},2000);window.addEventListener('load',()=>setTimeout(()=>{try{const raw=localStorage.getItem(__progKey);if(!raw)return;const p=JSON.parse(raw);if(!p||Date.now()-p.ts>7*864e5||p.finished)return;if(typeof questions==='undefined'||!Array.isArray(p.ans)||p.ans.length!==questions.length)return;if(p.exam&&typeof currentExamId!=='undefined'&&p.exam!==currentExamId)return;if(typeof ans!=='undefined'&&ans.some(a=>a!==null))return;ans=p.ans.slice();if(typeof idx!=='undefined')idx=Math.min(p.idx||0,questions.length-1);if(typeof render==='function')render()}catch(_){}},900));if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
 
 
 
@@ -730,4 +763,537 @@ filterExam('introduction');
  });
  window.__cementPdf={questionHtml,allCount,groups:EXAMS.filter(e=>e.available).map(e=>({id:e.id,title:e.title,count:e.data.length,essay:!!e.essay}))};
 })();
+
+/* ===== Friend notifications + entry/login (v30/v6) =====
+   No accounts/passwords: name + room code. Stable per-device id stops
+   duplicate leaderboard rows; events (join/finish/milestone/overtake/left)
+   are deduped with persisted seen-keys so retained/replayed MQTT messages
+   and reconnects never re-toast. Payload still carries only
+   name/score/progress/time/gap topics + device/session ids — never answers. */
+var soloMode=false, notifSoundOn=true, notifVibrateOn=true, browserNotifyOn=false;
+var activeFriends=new Map(), heartbeatTimer=null, leftCheckTimer=null;
+try{notifSoundOn=localStorage.getItem('cementNotifSound')!=='off'}catch(e){}
+try{notifVibrateOn=localStorage.getItem('cementNotifVibrate')!=='off'}catch(e){}
+try{browserNotifyOn=localStorage.getItem('cementBrowserNotify')==='on'}catch(e){}
+
+function getDeviceId(){
+  var id='';try{id=localStorage.getItem('cementDeviceId')||''}catch(e){}
+  if(!/^[a-f0-9]{32}$/.test(id)){
+    try{id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+    catch(e){id=(''+Date.now()+Math.random()).replace(/\D/g,'').padEnd(32,'0').slice(0,32)}
+    try{localStorage.setItem('cementDeviceId',id)}catch(e){}
+  }
+  return id;
+}
+/*PURE-LOGIC-START*/
+function normalizeRoomCodeInput(value){return normalizeCode(value)}
+function addRecentRoom(list,room){
+  var out=(Array.isArray(list)?list:[]).filter(function(r){return r&&r.code!==room.code});
+  out.unshift(room);return out.slice(0,3);
+}
+function friendProgressPct(p){return p&&p.total?Math.round(p.answered/p.total*100):0}
+function detectFriendEvents(prev,incoming,myScore){
+  var events=[];if(!prev||!incoming)return events;
+  var who=incoming.deviceId||nameKey(incoming.name);
+  [50,100].forEach(function(th){
+    if(friendProgressPct(prev)<th&&friendProgressPct(incoming)>=th)
+      events.push({type:'milestone',key:who+':milestone:'+th,
+        text:'🎯 '+incoming.name+' reached '+th+'% progress ('+incoming.answered+'/'+incoming.total+')'});
+  });
+  if(!prev.finished&&incoming.finished)
+    events.push({type:'finish',key:who+':finish',
+      text:'🏁 '+incoming.name+' finished — score '+incoming.score+'/'+incoming.gradable});
+  if(prev.score<=myScore&&incoming.score>myScore)
+    events.push({type:'overtake',key:who+':overtake:'+incoming.score,
+      text:'📈 '+incoming.name+' overtook you — '+incoming.score+' vs your '+myScore});
+  return events;
+}
+/*PURE-LOGIC-END*/
+
+/* --- identity-aware player records (same name, different device = 2 rows) --- */
+var __origNormalizePlayer=normalizePlayer;
+normalizePlayer=function(x){
+  var p=__origNormalizePlayer(x);if(!p)return null;
+  p.deviceId=/^[a-f0-9]{16,64}$/.test(String(x.deviceId||''))?String(x.deviceId):'';
+  p.sessionId=/^[a-f0-9]{16,64}$/.test(String(x.sessionId||''))?String(x.sessionId):'';
+  return p;
+};
+players=function(){
+  try{
+    var raw=JSON.parse(localStorage.getItem('cementPlayers')||'[]');
+    var byId=new Map();
+    (Array.isArray(raw)?raw:[]).forEach(function(item){
+      var p=normalizePlayer(item);if(!p)return;
+      var key=p.code+'|'+(p.deviceId||('name:'+nameKey(p.name)));
+      var old=byId.get(key);if(!old||p.at>=old.at)byId.set(key,p);
+    });
+    return [...byId.values()];
+  }catch(e){return[]}
+};
+confirmOverwrite=function(){return true}; /* device identity prevents overwriting a friend */
+savePlayer=function(forceSync){
+  if(!code||!player)return;
+  var mine=getDeviceId();
+  var p=players().filter(function(x){return !(x.code===code&&((x.deviceId&&x.deviceId===mine)||(!x.deviceId&&nameKey(x.name)===nameKey(player))))});
+  var sc=score();
+  var gaps=questions.filter(function(q,i){return q.correct!==-1&&ans[i]!==null&&ans[i]!==q.correct}).map(function(q){return q.topic});
+  var me={name:player,code:code,deviceId:mine,sessionId:(typeof syncSessionId!=='undefined'?syncSessionId:''),
+    examId:currentExamId,total:questions.length,gradable:gradable,score:sc.s,wrong:sc.w,
+    answered:ans.filter(function(a){return a!==null}).length,time:sec,gaps:gaps,finished:finished,at:Date.now()};
+  p.push(me);
+  try{localStorage.setItem('cementPlayers',JSON.stringify(p))}catch(e){}
+  renderBoard();
+  if(!soloMode&&typeof queueSyncPublish==='function')queueSyncPublish(me,!!forceSync);
+};
+renderBoard=function(){
+  var mine=getDeviceId(),now=Date.now();
+  var p=players().filter(function(x){return !code||x.code===code})
+    .sort(function(a,b){return b.score-a.score||a.time-b.time});
+  $('board').innerHTML=p.length?'<div class="board-cards">'+p.map(function(x,i){
+    var you=x.deviceId&&x.deviceId===mine;
+    var active=x.at&&now-x.at<90000;
+    return '<article class="player-card"><div class="player-head"><span class="player-rank">'+(i+1)+'</span>'
+      +'<span class="player-name"><bdi>'+esc(x.name)+'</bdi>'+(you?' <span class="gap-chip">You</span>':'')
+      +(active?' <span class="gap-chip">● active</span>':'')
+      +(x.finished?' <span class="gap-chip">Finished ✓</span>':'')+'</span></div>'
+      +'<div class="player-stats"><div class="player-stat"><span class="label">Score</span><span class="value">'+x.score+'/'+(x.gradable||gradable)+'</span></div>'
+      +'<div class="player-stat"><span class="label">Progress</span><span class="value">'+x.answered+'/'+(x.total||questions.length)+'</span></div>'
+      +'<div class="player-stat"><span class="label">Time</span><span class="value">'+fmt(x.time)+'</span></div></div>'
+      +'<div class="player-gaps"><span class="label">Gaps to review</span>'
+      +(x.gaps.length?'<div class="gap-chips">'+x.gaps.map(function(g){return '<span class="gap-chip">'+bdi(g)+'</span>'}).join('')+'</div>'
+        :'<span class="gaps-none">No gaps yet — great job!</span>')+'</div></article>';
+  }).join('')+'</div>':'No players yet.';
+};
+
+/* --- share / invite --- */
+shareLink=function(){return location.href.split('#')[0]+'#room='+code};
+function __copyText(text,btn){
+  var done=function(){if(btn){var old=btn.textContent;btn.textContent='Copied ✓';setTimeout(function(){btn.textContent=old},1800)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){__copyFallback(text);done()})}
+  else{__copyFallback(text);done()}
+}
+function __copyFallback(text){
+  try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}
+}
+function copyRoomCode(btn){__copyText(code,btn)}
+function copyInviteLink(btn){currentShareLink=shareLink();__copyText(currentShareLink,btn)}
+function shareInvite(btn){
+  currentShareLink=shareLink();
+  var text='👑 Cement Chemistry Quiz — join my room '+code+': '+currentShareLink;
+  if(navigator.share){navigator.share({title:'Cement Chemistry Quiz',text:text,url:currentShareLink}).catch(function(){})}
+  else __copyText(text,btn);
+}
+function inviteFriends(btn){ /* solo -> live room */
+  soloMode=false;showShare();updateConnStatus();
+  if(typeof startRealtimeSync==='function')startRealtimeSync();
+  savePlayer(true);shareInvite(btn);
+}
+showShare=function(){
+  if(!code)return;currentShareLink=shareLink();
+  var html='<p style="margin:6px 0">Room code<br><bdi dir="ltr"><b class="room-code-big">'+esc(code)+'</b></bdi></p>'
+    +'<p class="share-actions">'
+    +'<button type="button" onclick="copyRoomCode(this)">📋 Copy code</button>'
+    +'<button type="button" class="alt" onclick="copyInviteLink(this)">🔗 Copy invite link</button>'
+    +'<button type="button" class="alt" onclick="shareInvite(this)">📤 Share invite</button>'
+    +(soloMode?'<button type="button" class="alt" onclick="inviteFriends(this)">👥 Invite friends (go live)</button>':'')
+    +'</p><p style="color:#cbd5e1;margin:4px 0">Friends open the link (code fills in automatically) or type the code — no account needed.</p>';
+  var a=$('share'),b=$('share2');if(a)a.innerHTML=html;if(b)b.innerHTML=html;
+};
+
+/* --- connection status --- */
+function updateConnStatus(){
+  var pill=$('connPill');if(!pill)return;
+  var up=(typeof syncClients!=='undefined')?syncClients.filter(function(c){return c.connected}).length:0;
+  var cls='conn-pill',text;
+  if(!code)text='○ Not in a room yet';
+  else if(soloMode){text='👤 Solo mode — scores stay on this device';cls+=' warn'}
+  else if(!navigator.onLine){text='○ Offline — solo mode, scores sync when you are back';cls+=' off'}
+  else if(up>0){text='● Live sync — friends appear automatically';cls+=' live'}
+  else{text='○ Reconnecting… notifications may be delayed';cls+=' warn'}
+  pill.className=cls;pill.textContent=text;
+  if(typeof syncStatus==='function'&&code){
+    syncStatus(soloMode?'Solo mode: your score is saved on this device only. Tap “Invite friends” to go live.'
+      :!navigator.onLine?'You are offline — keep answering; your score syncs automatically when connection returns.'
+      :up>0?'🟢 Live sync connected — friends who enter the code appear here automatically.'
+      :'🟡 Live sync reconnecting… if it stays offline, use the invite link above.');
+  }
+}
+syncRefreshStatus=function(){updateConnStatus();flushPendingSync()};
+window.addEventListener('online',function(){updateConnStatus();if(code&&player&&!soloMode)savePlayer(true)});
+window.addEventListener('offline',updateConnStatus);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&code&&player&&!soloMode)savePlayer(true);
+});
+
+/* --- offline publish queue (survives closing the tab while offline) --- */
+function pendingSyncKey(){return 'cementPendingSync:'+location.pathname+':'+code}
+function flushPendingSync(){
+  if(!code||soloMode||!navigator.onLine)return;
+  var up=(typeof syncClients!=='undefined')?syncClients.filter(function(c){return c.connected}).length:0;
+  if(!up)return;
+  try{localStorage.removeItem(pendingSyncKey())}catch(e){}
+}
+queueSyncPublish=function(playerRecord,force){
+  if(soloMode)return;
+  if(typeof syncStarted!=='undefined'&&!syncStarted)return;
+  if(typeof syncKey!=='undefined'&&!syncKey){syncPendingRecord=playerRecord;return}
+  var publish=async function(){
+    try{
+      syncLatestEnvelope=await encryptSyncPayload(playerRecord);
+      var sent=0;syncClients.forEach(function(c){if(c.connected){c.publishLatest();sent++}});
+      if(!sent||!navigator.onLine){
+        try{localStorage.setItem(pendingSyncKey(),JSON.stringify(playerRecord))}catch(e){}
+      }else{try{localStorage.removeItem(pendingSyncKey())}catch(e){}}
+      updateConnStatus();
+    }catch(e){}
+  };
+  clearTimeout(syncPublishTimer);
+  if(force)publish();else syncPublishTimer=setTimeout(publish,700);
+};
+
+/* --- notification center + toasts --- */
+function notifStoreKey(){return 'cementNotifs:'+location.pathname+':'+code}
+function seenStoreKey(){return 'cementNotifSeen:'+location.pathname+':'+code}
+function loadNotifs(){try{var a=JSON.parse(localStorage.getItem(notifStoreKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function loadSeen(){try{var a=JSON.parse(localStorage.getItem(seenStoreKey())||'[]');return new Set(Array.isArray(a)?a:[])}catch(e){return new Set()}}
+function markSeen(key){
+  var seen=loadSeen();if(seen.has(key))return true;
+  seen.add(key);var arr=[...seen].slice(-200);
+  try{localStorage.setItem(seenStoreKey(),JSON.stringify(arr))}catch(e){}
+  return false;
+}
+function renderNotifCenter(){
+  var list=$('notifList'),bell=$('notifBell');if(!list||!bell)return;
+  var items=loadNotifs(),unread=items.filter(function(n){return !n.read}).length;
+  bell.textContent='🔔 Notifications'+(unread?' ('+unread+')':'');
+  list.innerHTML=items.length?items.map(function(n){
+    return '<li>'+esc(n.text)+' <span class="notif-time">'+new Date(n.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span></li>';
+  }).join(''):'<li style="color:#94a3b8">No friend events yet — joins, finishes and overtakes will appear here.</li>';
+}
+function toggleNotifPanel(){
+  var panel=$('notifPanel'),bell=$('notifBell');if(!panel)return;
+  var open=panel.classList.toggle('hidden')===false;
+  if(bell)bell.setAttribute('aria-expanded',open?'true':'false');
+  if(open){
+    var items=loadNotifs();items.forEach(function(n){n.read=true});
+    try{localStorage.setItem(notifStoreKey(),JSON.stringify(items))}catch(e){}
+    renderNotifCenter();
+  }
+}
+function clearNotifCenter(){
+  try{localStorage.removeItem(notifStoreKey())}catch(e){}
+  renderNotifCenter();
+}
+function playNotifSound(type){
+  if(!joinAlertsEnabled||!notifSoundOn)return;
+  var ctx=unlockJoinAlertAudio();if(!ctx)return;
+  var notes={join:[880,1174.66],finish:[783.99,987.77,1174.66],overtake:[659.25,880],
+    milestone:[987.77],left:[523.25,440]}[type]||[880];
+  try{
+    var start=ctx.currentTime+0.01;
+    notes.forEach(function(freq,i){
+      var osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0.0001,start+i*0.14);
+      gain.gain.exponentialRampToValueAtTime(0.12,start+i*0.14+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,start+i*0.14+0.22);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(start+i*0.14);osc.stop(start+i*0.14+0.25);
+    });
+  }catch(e){}
+}
+function notifyFriendEvent(type,text,eventKey){
+  if(eventKey&&markSeen(eventKey))return false;
+  var items=loadNotifs();
+  items.unshift({text:text,at:Date.now(),read:false});
+  items=items.slice(0,20);
+  try{localStorage.setItem(notifStoreKey(),JSON.stringify(items))}catch(e){}
+  renderNotifCenter();
+  if(!joinAlertsEnabled)return true;
+  var wrap=$('joinToasts');
+  if(wrap){
+    while(wrap.children.length>=3)wrap.firstElementChild.remove();
+    var toast=document.createElement('div');
+    toast.className='join-toast';toast.setAttribute('role','status');
+    toast.innerHTML='<span class="join-toast-text">'+esc(text)+'</span>'
+      +'<button type="button" aria-label="Dismiss notification">✕</button>';
+    var dismiss=function(){if(toast.parentNode)toast.remove()};
+    toast.querySelector('button').addEventListener('click',function(ev){ev.stopPropagation();dismiss()});
+    toast.addEventListener('click',function(){
+      dismiss();var card=$('leaderboardCard');
+      if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    wrap.appendChild(toast);setTimeout(dismiss,7000);
+  }
+  playNotifSound(type);
+  if(notifVibrateOn){try{if(navigator.vibrate)navigator.vibrate(type==='finish'?[90,40,90,40,140]:[90,40,90])}catch(e){}}
+  if(browserNotifyOn&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+    try{new Notification('Cement Quiz',{body:text,tag:'cement-'+(eventKey||type)})}catch(e){}
+  }
+  return true;
+}
+notifyPlayerJoined=function(name){notifyFriendEvent('join','👋 '+name+' joined the room',null)};
+function updateNotifToggles(){
+  var m=$('joinAlertToggle'),s=$('soundToggle'),v=$('vibrateToggle'),b=$('browserNotifyToggle');
+  if(m){m.textContent=joinAlertsEnabled?'🔔 Friend alerts: On':'🔕 Friend alerts: Off';m.setAttribute('aria-pressed',joinAlertsEnabled?'true':'false')}
+  if(s){s.textContent=notifSoundOn?'🔊 Sound: On':'🔇 Sound: Off';s.setAttribute('aria-pressed',notifSoundOn?'true':'false')}
+  if(v){v.textContent=notifVibrateOn?'📳 Vibration: On':'📴 Vibration: Off';v.setAttribute('aria-pressed',notifVibrateOn?'true':'false')}
+  if(b){
+    var perm=('Notification' in window)?Notification.permission:'unsupported';
+    b.textContent=browserNotifyOn&&perm==='granted'?'🔔 Notify me when tab is hidden: On'
+      :perm==='denied'?'🔕 Browser notifications blocked — in-app alerts only'
+      :'🔔 Notify me when tab is hidden: Off';
+    b.setAttribute('aria-pressed',browserNotifyOn&&perm==='granted'?'true':'false');
+  }
+}
+toggleJoinAlerts=function(){
+  joinAlertsEnabled=!joinAlertsEnabled;
+  try{localStorage.setItem('cementJoinAlerts',joinAlertsEnabled?'on':'off')}catch(e){}
+  updateNotifToggles();
+  if(joinAlertsEnabled){playNotifSound('join');if(notifVibrateOn){try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}}}
+};
+function toggleNotifSound(){
+  notifSoundOn=!notifSoundOn;
+  try{localStorage.setItem('cementNotifSound',notifSoundOn?'on':'off')}catch(e){}
+  updateNotifToggles();if(notifSoundOn)playNotifSound('milestone');
+}
+function toggleNotifVibrate(){
+  notifVibrateOn=!notifVibrateOn;
+  try{localStorage.setItem('cementNotifVibrate',notifVibrateOn?'on':'off')}catch(e){}
+  updateNotifToggles();if(notifVibrateOn){try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}}
+}
+async function toggleBrowserNotify(){
+  if(!('Notification' in window)){browserNotifyOn=false;updateNotifToggles();return}
+  if(!browserNotifyOn){
+    var perm=Notification.permission;
+    if(perm==='default'){try{perm=await Notification.requestPermission()}catch(e){perm='denied'}}
+    browserNotifyOn=perm==='granted';
+  }else browserNotifyOn=false;
+  try{localStorage.setItem('cementBrowserNotify',browserNotifyOn?'on':'off')}catch(e){}
+  updateNotifToggles();
+}
+
+/* --- incoming sync: events + dedupe + presence --- */
+handleSyncEnvelope=async function(envelopeText){
+  if(!syncKey||syncSeenEnvelopes.has(envelopeText))return;
+  syncSeenEnvelopes.add(envelopeText);
+  if(syncSeenEnvelopes.size>500){var keep=[...syncSeenEnvelopes].slice(-250);syncSeenEnvelopes.clear();keep.forEach(function(x){syncSeenEnvelopes.add(x)})}
+  var data;
+  try{
+    var envelope=JSON.parse(envelopeText);
+    if(!envelope||envelope.v!==1)return;
+    var plain=await crypto.subtle.decrypt(
+      {name:'AES-GCM',iv:b64urlToBytes(envelope.iv)},syncKey,b64urlToBytes(envelope.ct));
+    data=JSON.parse(new TextDecoder().decode(plain));
+  }catch(e){return}
+  if(!data||data.v!==1||!/^[a-f0-9]{16,64}$/.test(String(data.clientId||'')))return;
+  var incoming=normalizePlayer(data.player);
+  if(!incoming||incoming.code!==code)return;
+  if(incoming.deviceId&&incoming.deviceId===getDeviceId())return; /* own other tab/device */
+  if(!incoming.deviceId&&nameKey(incoming.name)===nameKey(player))return; /* legacy own copy */
+  var now=Date.now();
+  if(incoming.at>now+300000||incoming.at<now-7*86400000)return;
+  var all=players();
+  var identity=incoming.deviceId||('name:'+nameKey(incoming.name));
+  var index=all.findIndex(function(x){return x.code===code&&((x.deviceId||('name:'+nameKey(x.name)))===identity)});
+  var prev=index===-1?null:all[index];
+  var sessionId=/^[a-f0-9]{16,64}$/.test(String(data.sessionId||''))?String(data.sessionId):(incoming.sessionId||'');
+  var joinedAt=clampNum(data.joinedAt,0,4102444800000);
+  var fresh=incoming.at>=now-90000;
+  if(fresh)activeFriends.set(identity,{name:incoming.name,lastAt:incoming.at,finished:incoming.finished,leftFor:0});
+  /* Join: once per session, only if they entered around/after us.
+     Retained players from before we arrived are marked seen silently. */
+  if(sessionId){
+    var joinKey='join:'+sessionId;
+    var alreadySeen=loadSeen().has(joinKey);
+    if(!alreadySeen){
+      if(joinedAt>0&&syncStartedAt>0&&joinedAt>=syncStartedAt-15000&&joinedAt<=now+300000)
+        notifyFriendEvent('join','👋 '+incoming.name+' joined the room',joinKey);
+      else markSeen(joinKey);
+    }
+  }else if(!prev&&syncStartedAt>0&&now-syncStartedAt>3000&&fresh){
+    notifyFriendEvent('join','👋 '+incoming.name+' joined the room','join:legacy:'+identity+':'+incoming.at);
+  }
+  /* Finish / milestone / overtake transitions */
+  if(prev){
+    var my=score().s;
+    detectFriendEvents(prev,incoming,my).forEach(function(ev){
+      notifyFriendEvent(ev.type,ev.text,ev.key);
+    });
+  }else{
+    /* First sighting (retained state): mark current milestones/finish seen
+       so they don't toast later as if new. */
+    var who=incoming.deviceId||nameKey(incoming.name);
+    if(incoming.finished)markSeen(who+':finish');
+    [50,100].forEach(function(th){if(friendProgressPct(incoming)>=th)markSeen(who+':milestone:'+th)});
+  }
+  if(index!==-1&&all[index].at>=incoming.at)return;
+  if(index===-1)all.push(incoming);else all[index]=incoming;
+  try{localStorage.setItem('cementPlayers',JSON.stringify(all))}catch(e){}
+  renderBoard();updateConnStatus();
+};
+function checkFriendsLeft(){
+  if(!code||soloMode||!navigator.onLine)return;
+  var now=Date.now();
+  activeFriends.forEach(function(info,identity){
+    if(!info.finished&&info.leftFor!==info.lastAt&&now-info.lastAt>120000){
+      info.leftFor=info.lastAt;
+      notifyFriendEvent('left','👋 '+info.name+' left or lost connection','left:'+identity+':'+info.lastAt);
+    }
+  });
+}
+
+/* --- entry / login --- */
+function entryError(msg,focusId){
+  var el=$('entryError');
+  if(el){el.textContent=msg||'';el.classList.toggle('hidden',!msg)}
+  ['createName','joinName','joinCode'].forEach(function(id){
+    var input=$(id);if(input)input.removeAttribute('aria-invalid');
+  });
+  if(msg&&focusId){var f=$(focusId);if(f){f.setAttribute('aria-invalid','true');f.focus()}}
+  return !msg;
+}
+function rememberEntry(){
+  try{
+    localStorage.setItem('cementPlayerName',player);
+    localStorage.setItem('cementLastRoom:'+location.pathname,
+      JSON.stringify({code:code,examId:currentExamId,mode:mode,at:Date.now()}));
+    var key='cementRecentRooms:'+location.pathname;
+    var list=[];try{list=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+    list=addRecentRoom(list,{code:code,examId:currentExamId,mode:mode,at:Date.now()});
+    localStorage.setItem(key,JSON.stringify(list));
+  }catch(e){}
+}
+function examTitle(id){
+  try{var e=(typeof EXAMS!=='undefined')?EXAMS.find(function(x){return x.id===id}):null;return e?e.title:id}
+  catch(err){return id}
+}
+function renderRecentRooms(){
+  var box=$('recentRooms'),rejoin=$('rejoinBox');if(!box)return;
+  var list=[];try{list=JSON.parse(localStorage.getItem('cementRecentRooms:'+location.pathname)||'[]')}catch(e){}
+  if(!Array.isArray(list)||!list.length){box.innerHTML='';if(rejoin)rejoin.innerHTML='';return}
+  var last=list[0];
+  if(rejoin)rejoin.innerHTML='<p><button type="button" onclick="rejoinRoom(\''+esc(last.code)+'\',\''+esc(last.examId||'')+'\',\''+esc(last.mode||'study')+'\')">↩ Rejoin last room '+esc(last.code)+'</button></p>';
+  box.innerHTML='<h3>🕘 Recent rooms</h3>'+list.map(function(r){
+    return '<p class="recent-room"><button type="button" class="alt" onclick="rejoinRoom(\''+esc(r.code)+'\',\''+esc(r.examId||'')+'\',\''+esc(r.mode||'study')+'\')">↩ '+esc(r.code)+'</button>'
+      +'<span style="color:#cbd5e1">'+esc(examTitle(r.examId||''))+' · '+new Date(r.at).toLocaleDateString()+'</span></p>';
+  }).join('')+'<p><button type="button" class="alt" onclick="clearRecentRooms()">Clear recent rooms</button></p>';
+}
+function clearRecentRooms(){
+  try{localStorage.removeItem('cementRecentRooms:'+location.pathname);
+      localStorage.removeItem('cementLastRoom:'+location.pathname)}catch(e){}
+  renderRecentRooms();
+}
+function rejoinRoom(roomCode,examId,roomMode){
+  entryError('');
+  var name=normalizeName(($('joinName')&&$('joinName').value)||($('createName')&&$('createName').value)||'');
+  if(!name){entryError('Enter your name first, then tap Rejoin.','joinName');return}
+  if(examId&&examId!==currentExamId&&typeof filterExam==='function'){
+    var sel=$('examFilter');if(sel)sel.value=examId;filterExam(examId);
+  }
+  if(roomMode&&(roomMode==='study'||roomMode==='exam'))mode=roomMode;
+  player=name;code=normalizeRoomCodeInput(roomCode);soloMode=false;
+  if(!isValidCode(code)){entryError('That saved room code is not valid anymore.','joinCode');return}
+  begin(false);
+}
+begin=function(solo){
+  player=normalizeName(player);code=normalizeRoomCodeInput(code);soloMode=!!solo;
+  if(!player){entryError('Enter your name to start.','createName');return}
+  if(!isValidCode(code)){entryError('Enter a valid room code like CEM-ABC234.','joinCode');return}
+  entryError('');
+  $('start').classList.add('hidden');$('quiz').classList.remove('hidden');
+  $('who').innerHTML='<bdi>'+esc(player)+'</bdi> · <bdi dir="ltr">'+esc(code)+'</bdi>'+(soloMode?' · Solo':'');
+  rememberEntry();renderRecentRooms();
+  showShare();render();
+  if(typeof setMode==='function')setMode(mode);
+  if(typeof unlockJoinAlertAudio==='function')unlockJoinAlertAudio();
+  renderNotifCenter();updateNotifToggles();updateConnStatus();
+  if(!soloMode&&typeof startRealtimeSync==='function')startRealtimeSync();
+  savePlayer(true);updateConnStatus();
+  clearInterval(timer);
+  timer=setInterval(function(){if(!finished){sec++;$('timer').textContent=fmt(sec)}},1000);
+  clearInterval(heartbeatTimer);clearInterval(leftCheckTimer);
+  heartbeatTimer=setInterval(function(){if(code&&player&&!soloMode)savePlayer(true)},30000);
+  leftCheckTimer=setInterval(checkFriendsLeft,20000);
+};
+function __entryName(primaryId){
+  var v=normalizeName(($(primaryId)&&$(primaryId).value)||'');
+  if(!v)v=normalizeName(($('createName')&&$('createName').value)||($('joinName')&&$('joinName').value)||'');
+  return v;
+}
+function startSolo(){
+  player=__entryName('createName');
+  if(!player){entryError('Enter your name to start solo.','createName');return}
+  try{code=generateChallengeCode()}catch(e){entryError('Secure code generation is unavailable in this browser.');return}
+  begin(true);
+}
+createChallenge=function(){
+  player=__entryName('createName');
+  if(!player){entryError('Enter your name to create a room.','createName');return}
+  try{
+    var used=new Set(players().map(function(p){return p.code}));
+    do{code=generateChallengeCode()}while(used.has(code));
+  }catch(e){entryError('Secure code generation is unavailable in this browser.');return}
+  begin(false);
+};
+joinChallenge=function(){
+  player=__entryName('joinName');
+  code=normalizeRoomCodeInput($('joinCode')?$('joinCode').value:'');
+  if($('joinName'))$('joinName').value=player;
+  if($('joinCode'))$('joinCode').value=code;
+  if(!player){entryError('Enter your name to join the room.','joinName');return}
+  if(!code){entryError('Enter the room code your friend sent you.','joinCode');return}
+  if(!isValidCode(code)){entryError('That code does not look right — it should be like CEM-ABC234 (6 letters/numbers, no 0, 1, I, L or O).','joinCode');return}
+  begin(false);
+};
+
+/* group/mode changes inside a room re-publish immediately */
+var __origFilterExam=filterExam;
+filterExam=function(id){
+  __origFilterExam(id);
+  if(code&&player){rememberEntry();savePlayer(true)}
+};
+var __origSetMode=setMode;
+setMode=function(m){
+  __origSetMode(m);
+  try{localStorage.setItem('cementMode:'+location.pathname,m)}catch(e){}
+  if(code&&player)rememberEntry();
+};
+
+/* --- init entry --- */
+(function initEntry(){
+  var savedName='';try{savedName=localStorage.getItem('cementPlayerName')||''}catch(e){}
+  var cn=$('createName'),jn=$('joinName'),jc=$('joinCode');
+  if(savedName){if(cn&&!cn.value)cn.value=savedName;if(jn&&!jn.value)jn.value=savedName}
+  [cn,jn].forEach(function(input){
+    if(!input)return;
+    input.addEventListener('input',function(){
+      var other=input===cn?jn:cn;if(other)other.value=input.value;entryError('');
+    });
+  });
+  if(jc)jc.addEventListener('input',function(){entryError('')});
+  /* invite link: #room=CEM-XXXXXX (new) — code auto-fills, focus name */
+  var roomParam='';
+  var m=location.hash.match(/room=([A-Za-z0-9-]+)/)||location.search.match(/[?&]room=([A-Za-z0-9-]+)/);
+  if(m)roomParam=normalizeRoomCodeInput(decodeURIComponent(m[1]));
+  if(roomParam&&isValidCode(roomParam)&&jc){
+    jc.value=roomParam;
+    var startCard=$('start');if(startCard)startCard.scrollIntoView({block:'start'});
+    if(jn&&!jn.value)jn.focus();
+    else if(jn)jn.focus();
+  }
+  /* restore last group + mode */
+  try{
+    var savedExam=localStorage.getItem('cementExam');
+    var sel=$('examFilter');
+    if(savedExam&&sel&&[...sel.options].some(function(o){return o.value===savedExam})&&savedExam!==currentExamId){
+      sel.value=savedExam;__origFilterExam(savedExam);
+    }
+    var savedMode=localStorage.getItem('cementMode:'+location.pathname);
+    if(savedMode==='study'||savedMode==='exam')mode=savedMode;
+  }catch(e){}
+  renderRecentRooms();updateNotifToggles();updateConnStatus();
+})();
+
 </script></body></html>
